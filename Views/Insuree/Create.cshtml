@@ -1,0 +1,148 @@
+﻿
+@model InsureeController.Models.Insuree
+@{
+    ViewData["Title"] = "New Insurance Quote";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2>New Insurance Quote</h2>
+                </div>
+                <div class="card-body">
+                    <form id="quoteForm" asp-action="Create" method="post">
+                        @* <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div> *@
+
+                        <div class="mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EmailAddress" class="form-label"></label>
+                            <input asp-for="EmailAddress" class="form-control" />
+                            <span asp-validation-for="EmailAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DateOfBirth" class="form-label"></label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3 row">
+                            <div class="col-md-4">
+                                <label asp-for="CarYear" class="form-label"></label>
+                                <input asp-for="CarYear" type="number" class="form-control" />
+                                <span asp-validation-for="CarYear" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CarMake" class="form-label"></label>
+                                <input asp-for="CarMake" class="form-control" />
+                                <span asp-validation-for="CarMake" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CarModel" class="form-label"></label>
+                                <input asp-for="CarModel" class="form-control" />
+                                <span asp-validation-for="CarModel" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SpeedingTickets" class="form-label"></label>
+                            <input asp-for="SpeedingTickets" type="number" min="0" class="form-control" />
+                            <span asp-validation-for="SpeedingTickets" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="DUI" class="form-check-input" />
+                            <label asp-for="DUI" class="form-check-label"></label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CoverageType" class="form-label"></label>
+                            <select asp-for="CoverageType" class="form-select">
+                                <option value="">-- Select Coverage --</option>
+                                <option value="Liability">Liability</option>
+                                <option value="Full">Full Coverage</option>
+                            </select>
+                            <span asp-validation-for="CoverageType" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2"> <button type="submit" class="btn btn-success w-100">Get Quote</button>
+                         <a asp-controller="Insuree" asp-action="Admin" class="btn btn-secondary w-100">View All Quotes (Admin Only)</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="quoteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Your Quote</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <a asp-controller="Insuree" asp-action="Admin" class="btn btn-primary">View All Quotes</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById("quoteForm").addEventListener("submit", function(e){
+            e.preventDefault();
+            var form = e.target;
+
+            fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success){
+                    // Show quote in modal
+                    document.getElementById("modalBody").innerText = "Your quote is: $" + data.quote.toFixed(2);
+                    var modal = new bootstrap.Modal(document.getElementById('quoteModal'));
+                    modal.show();
+
+                    // Reset the form after showing the modal
+                    form.reset();
+                } else {
+                    // Optionally handle validation errors
+                    alert(data.message || "Validation failed. Please check your inputs.");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("An error occurred while calculating the quote.");
+            });
+        });
+    </script>
+}
+
